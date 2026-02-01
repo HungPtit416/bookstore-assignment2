@@ -1,0 +1,60 @@
+{% extends 'base.html' %} {% block title %}Recommendations — Books that you
+should read{%endblock%} {% block content %}
+<div class="card">
+  <h2>Recommended For You</h2>
+
+  {% if books %}
+  <div class="grid">
+    {% for book in books %}
+    <div class="card">
+      <h3>{{ book.title }}</h3>
+      <div class="muted">{{ book.author }} • {{ book.category.type }}</div>
+      <p class="price">{{ book.price }} VND</p>
+      <div style="margin-top: 8px">
+        <small class="muted">Avg rating: {% if book.avg_rating %}{{ book.avg_rating }}{% else %}-{% endif %}{% if book.rating_count > 0 %} ({{ book.rating_count }} lượt){% endif %}</small>
+        <br>
+        <small class="muted">{% if book.stock_quantity > 0 %}<span style="color: green;">✓ Còn hàng ({{ book.stock_quantity }})</span>{% else %}<span style="color: red;">✗ Hết hàng</span>{% endif %}</small>
+      </div>
+
+      <div
+        style="margin-top: 10px; display: flex; gap: 8px; align-items: center"
+      >
+        <a class="btn" href="/add/{{ book.id }}/">Add to Cart</a>
+
+        <form
+          method="post"
+          action="/rate/{{ book.id }}/"
+          style="display: inline"
+        >
+          {% csrf_token %}
+          <input
+            type="hidden"
+            name="next"
+            value="{{ request.get_full_path }}"
+          />
+          <select
+            name="score"
+            style="padding: 6px; border-radius: 6px; border: 1px solid #e6eef8"
+          >
+            <option value="">Rate</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+          <button class="btn ghost" type="submit">Rate</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No recommendations available right now.</p>
+  {% endif %}
+
+  <div style="margin-top: 14px">
+    <a class="btn ghost" href="/books/">Back to books</a>
+  </div>
+</div>
+{% endblock %}

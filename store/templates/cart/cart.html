@@ -1,0 +1,46 @@
+{% extends 'base.html' %} {% block title %}Cart — Bookstore{% endblock %}
+{%block content %}
+<div class="card">
+  <h2>Your Cart</h2>
+
+  {% if items %}
+  <ul>
+    {% for item in items %}
+    <li
+      style="
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      "
+    >
+      <div>
+        <strong>{{ item.book.title }}</strong>
+        <div class="muted">{{ item.quantity }} x {{ item.book.price }} VND</div>
+      </div>
+      <div>
+        <a
+          class="btn ghost"
+          href="/remove/{{ item.id }}/"
+          style="color: #ef4444"
+          >Remove</a
+        >
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h3>Total: {{ total }} VND</h3>
+
+  <div style="margin-top: 12px">
+    <a class="btn" href="/checkout/">Checkout</a>
+    <a class="btn ghost" href="/books/" style="margin-left: 10px"
+      >Continue shopping</a
+    >
+  </div>
+  {% else %}
+  <p>Your cart is empty.</p>
+  <a class="btn ghost" href="/books/">Continue shopping</a>
+  {% endif %}
+</div>
+{% endblock %}

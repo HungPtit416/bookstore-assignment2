@@ -1,0 +1,51 @@
+{% extends 'base.html' %} {% block title %}Checkout — Bookstore{% endblock %}
+{%block content %}
+<div class="card">
+  <h2>Checkout</h2>
+
+  <ul>
+    {% for item in items %}
+    <li>
+      <strong>{{ item.book.title }}</strong> — {{ item.quantity }} x {{
+      item.book.price }} VND
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h3>Subtotal: {{ total }} VND</h3>
+
+  <form method="post">
+    {% csrf_token %}
+    <div style="margin: 8px 0">
+      <label class="muted">Payment method</label><br />
+      <select
+        name="payment_method"
+        style="padding: 8px; border-radius: 6px; border: 1px solid #e6eef8"
+      >
+        {% for p in payment_options %}
+        <option value="{{ p }}">{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="margin: 8px 0">
+      <label class="muted">Shipping method</label><br />
+      <select
+        name="shipping_method"
+        style="padding: 8px; border-radius: 6px; border: 1px solid #e6eef8"
+      >
+        {% for s in shipping_options %}
+        <option value="{{ s.name }}">{{ s.name }} — {{ s.fee }} VND</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="margin-top: 12px">
+      <button class="btn" type="submit">Confirm and Pay</button>
+      <a class="btn ghost" href="/cart/" style="margin-left: 10px"
+        >Back to cart</a
+      >
+    </div>
+  </form>
+</div>
+{% endblock %}

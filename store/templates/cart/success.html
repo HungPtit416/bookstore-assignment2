@@ -1,0 +1,11 @@
+{% extends 'base.html' %} {% block title %}Order Success — Bookstore{%endblock%}
+{% block content %}
+<div class="card">
+  <h2>Order Success!</h2>
+  <p>Order ID: <strong>{{ order.id }}</strong></p>
+  <p>Total: <strong>{{ order.total_price }} VND</strong></p>
+  <p style="margin-top: 12px">
+    <a class="btn" href="/books/">Back to books</a>
+  </p>
+</div>
+{% endblock %}

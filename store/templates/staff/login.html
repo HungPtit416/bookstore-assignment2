@@ -1,0 +1,27 @@
+{% extends 'base.html' %} {% block title %}Staff Login
+--------------------------{% endblock %} {% block content %}
+<div class="card">
+  <h2>Staff Login</h2>
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div
+      style="display: flex; flex-direction: column; gap: 8px; max-width: 420px"
+    >
+      <input
+        name="name"
+        placeholder="Staff name"
+        value="{{ name|default:'' }}"
+        required
+      />
+      <input name="password" placeholder="Password" type="password" required />
+      <div style="display: flex; gap: 8px">
+        <button class="btn" type="submit">Login</button>
+        <a class="btn ghost" href="/books/">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

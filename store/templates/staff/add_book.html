@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Book — Staff{% endblock %}
+
+{% block content %}
+  <div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="margin-bottom: 20px; color: #111;">📚 Add New Book</h2>
+
+    {% if errors %}
+      <div style="background: #fee; border: 1px solid #fcc; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+        <strong style="color: #c33;">⚠ Please fix the following errors:</strong>
+        <ul style="margin: 8px 0 0 0; padding-left: 20px; color: #c33;">
+          {% for field, msg in errors.items %}
+            <li><strong>{{ field }}:</strong> {{ msg }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        
+        <div>
+          <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151;">Book Title</label>
+          <input 
+            name="title" 
+            placeholder="Enter book title" 
+            required 
+            value="{{ form.title|default:'' }}"
+            style="width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; box-sizing: border-box;"
+          />
+        </div>
+
+        <div>
+          <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151;">Author</label>
+          <input 
+            name="author" 
+            placeholder="Enter author name" 
+            required 
+            value="{{ form.author|default:'' }}"
+            style="width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; box-sizing: border-box;"
+          />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151;">Price (VND)</label>
+            <input 
+              name="price" 
+              placeholder="0" 
+              type="number" 
+              step="0.01" 
+              required 
+              value="{{ form.price|default:'' }}"
+              style="width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; box-sizing: border-box;"
+            />
+          </div>
+
+          <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151;">Stock Quantity</label>
+            <input 
+              name="stock_quantity" 
+              placeholder="0" 
+              type="number" 
+              required 
+              value="{{ form.stock_quantity|default:'' }}"
+              style="width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; box-sizing: border-box;"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #374151;">Category</label>
+          <select 
+            name="category" 
+            required
+            style="width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; background: white; box-sizing: border-box;"
+          >
+            <option value="">-- Select a category --</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if form.category_id|stringformat:'s' == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.type }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 8px;">
+          <button class="btn" type="submit" style="flex: 1; padding: 12px; font-weight: 600;">✓ Add Book</button>
+          <a class="btn ghost" href="/books/" style="flex: 1; padding: 12px; text-align: center; font-weight: 600;">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+{% endblock %}

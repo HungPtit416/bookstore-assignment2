@@ -1,0 +1,137 @@
+{% extends 'base.html' %} {% block title %}Books — Bookstore{% endblock %}
+{%block content %}
+<div style="margin-bottom: 16px; display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap;">
+  <form method="get" style="flex: 1 1 300px; min-width: 0; display: flex; gap: 8px; flex-wrap: wrap;">
+    <input
+      name="q"
+      value="{{ query }}"
+      placeholder="Search title, author, category..."
+      style="
+        flex: 1 1 200px;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #e6eef8;
+        box-sizing: border-box;
+      "
+    />
+    <select
+      name="category"
+      style="
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #e6eef8;
+        background: white;
+        min-width: 150px;
+      "
+    >
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if selected_category|stringformat:'s' == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.type }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn" style="white-space: nowrap;">Search</button>
+  </form>
+  {% if not request.session.staff_id %}
+  <a class="btn ghost" href="/books/recommend/" style="white-space: nowrap; flex-shrink: 0;">Recommendations</a>
+  {% endif %}
+</div>
+
+<div class="grid">
+  {% for book in books %}
+  <div class="card" id="book-{{ book.id }}">
+    <h3>{{ book.title }}</h3>
+    <div class="muted">{{ book.author }} • {{ book.category.type }}</div>
+    <p class="price">{{ book.price }} VND</p>
+    <div style="margin-top: 8px">
+      <small class="muted rating-display">Avg rating: <span class="avg-rating">{{ book.avg_rating|default:'-' }}</span><span class="rating-count">{% if book.rating_count > 0 %} ({{ book.rating_count }} lượt){% endif %}</span></small>
+      <br>
+      <small class="muted">{% if book.stock_quantity > 0 %}<span style="color: green;">✓ Còn hàng ({{ book.stock_quantity }})</span>{% else %}<span style="color: red;">✗ Hết hàng</span>{% endif %}</small>
+    </div>
+
+    {% if not request.session.staff_id %}
+    <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center">
+      <a class="btn" href="/add/{{ book.id }}/">Add to Cart</a>
+
+      <form method="post" action="/rate/{{ book.id }}/" class="rate-form" data-book-id="{{ book.id }}" style="display: inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+        <select
+          name="score"
+          class="rate-select"
+          style="padding: 6px; border-radius: 6px; border: 1px solid #e6eef8"
+        >
+          <option value="">Rate</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+        <button class="btn ghost" type="submit">Rate</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const forms = document.querySelectorAll('.rate-form');
+  
+  forms.forEach(form => {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const bookId = this.dataset.bookId;
+      const score = this.querySelector('.rate-select').value;
+      
+      if (!score) {
+        alert('Vui lòng chọn số điểm');
+        return;
+      }
+      
+      const formData = new FormData(this);
+      
+      fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          const bookCard = document.getElementById('book-' + bookId);
+          const avgRatingSpan = bookCard.querySelector('.avg-rating');
+          const ratingCountSpan = bookCard.querySelector('.rating-count');
+          
+          avgRatingSpan.textContent = data.avg_rating !== null ? data.avg_rating : '-';
+          ratingCountSpan.textContent = data.rating_count > 0 ? ' (' + data.rating_count + ' lượt)' : '';
+          
+          // Reset select
+          form.querySelector('.rate-select').value = '';
+          
+          // Show success message
+          const btn = form.querySelector('button');
+          const originalText = btn.textContent;
+          btn.textContent = '✓ Rated';
+          btn.style.color = 'green';
+          setTimeout(() => {
+            btn.textContent = originalText;
+            btn.style.color = '';
+          }, 2000);
+        } else {
+          alert(data.error || 'Có lỗi xảy ra');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Có lỗi xảy ra. Vui lòng thử lại.');
+      });
+    });
+  });
+});
+</script>
+{% endblock %}
